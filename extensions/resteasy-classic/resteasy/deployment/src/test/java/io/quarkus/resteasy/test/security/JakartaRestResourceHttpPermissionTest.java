@@ -20,6 +20,7 @@ import io.quarkus.security.test.utils.TestIdentityController;
 import io.quarkus.security.test.utils.TestIdentityProvider;
 import io.quarkus.test.QuarkusUnitTest;
 import io.quarkus.test.common.http.TestHTTPResource;
+import io.quarkus.vertx.http.runtime.security.HttpSecurityUtils;
 import io.smallrye.mutiny.Uni;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.mutiny.core.Vertx;
@@ -73,8 +74,34 @@ public class JakartaRestResourceHttpPermissionTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {
+            // path without wildcard, with leading slashes in both policy and @Path
+            "/api;/foo;/", "/api;/foo;",
+            "/api;a/foo;a/", "/api;a/foo;a",
+            // path with wildcard, without leading slashes in both policy and @Path
+            "/api;/bar;", "/api;/bar;/irish;",
+            "/api;a/bar;/", "/api;a/bar;a", "/api;a/bar;a/",
+            "/api;a/bar;a/irish;", "/api;a/bar;a/irish;a",
+            // combination of permit and authenticated policies, paths are resolved to /api/baz/fum/ and auth required
+            "/api;/baz;/fum;/",
+            "/api;a/baz;a/fum;a/"
+    })
+    public void testEmptyPathSegmentsWithMatrix(String path) {
+        assurePath(path, 401);
+        assurePathAuthenticated(path, getLastNonEmptySegmentContent(path));
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = { "/", "///", "/?stuff", "" })
     public void testRootPath(String path) {
+        assurePath(path, 401);
+        assurePathAuthenticated(path);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "/;", "/;?stuff",
+            "/;a", "/;a?stuff" })
+    public void testRootPathWithMatrix(String path) {
         assurePath(path, 401);
         assurePathAuthenticated(path);
     }
@@ -87,6 +114,21 @@ public class JakartaRestResourceHttpPermissionTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = { "/one;/", "/three;?stuff",
+            "/one;a/", "/three;a?stuff" })
+    public void testNotSecuredPathsWithMatrix(String path) {
+        // negative testing - all paths are public unless auth policy is applied
+        assurePath(path, 200);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "/one;/;", "/one;a/;a" })
+    public void testNotSecuredNotFoundWithMatrix(String path) {
+        // Classic can't route these paths but they are not secured either
+        assurePath(path, 404);
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = { "/api/foo///", "////api/foo", "/api//foo", "/api/bar///irish", "/api/bar///irish/",
             "/api//baz/fum//",
             "/api///foo", "////api/bar", "/api///bar", "/api//bar" })
@@ -95,7 +137,27 @@ public class JakartaRestResourceHttpPermissionTest {
         assurePathAuthenticated(path, 404);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api;/foo;///", "////api;/foo;", "/api;//foo;", "/api;/foo;///.", "/api;/foo;/./",
+            "/api;/foo;/;", "/api;///foo;",
+            "/api;/bar;///irish;", "/api;/bar;///irish;/", "/api;/bar;///irish;/.", "/../api;/bar;///irish;/.",
+            "/api;/bar;/;", "/api;//bar;", "////api;/bar;", "/api;///bar;",
+            "/api;//baz;/fum;//", "/api;//baz;/fum;//;", "/api;//baz;/fum;/.", "/api;/baz;/fum;/;",
+            "/api;a/foo;a///", "/api;a/foo;a///;a", "////api;a/foo;a", "/api;a//foo;a",
+            "/api;a/foo;a///.", "/api;a/foo;a/./", "/api;a/foo;a/;a",
+            "/api;a///foo;a",
+            "/api;a/bar;a///irish;a", "/api;a/bar;a///irish;a/", "/api;a/bar;a///irish;a/.", "/../api;a/bar;a///irish;a/.",
+            "/api;a/bar;a/;a", "/api;a//bar;a", "////api;a/bar;a", "/api;a///bar;a",
+            "/api;a//baz;a/fum;a//", "/api;a//baz;a/fum;a//;a", "/api;a//baz;a/fum;a/.", "/api;a/baz;a/fum;a/;a",
+            "///;", "///;a" })
+    public void testSecuredNotFoundWithMatrix(String path) {
+        assurePath(path, 401);
+        assurePathAuthenticated(path, 404);
+    }
+
     private static String getLastNonEmptySegmentContent(String path) {
+        path = HttpSecurityUtils.pathWithoutMatrixParams(path);
         while (path.endsWith("/") || path.endsWith(".")) {
             path = path.substring(0, path.length() - 1);
         }

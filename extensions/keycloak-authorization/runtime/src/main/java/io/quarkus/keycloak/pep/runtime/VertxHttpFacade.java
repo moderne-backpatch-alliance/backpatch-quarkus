@@ -19,6 +19,7 @@ import org.keycloak.representations.AccessToken;
 
 import io.netty.handler.codec.http.HttpHeaderNames;
 import io.quarkus.vertx.http.runtime.VertxInputStream;
+import io.quarkus.vertx.http.runtime.security.HttpSecurityUtils;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.http.HttpServerResponse;
@@ -75,7 +76,7 @@ public class VertxHttpFacade implements OIDCHttpFacade {
 
             @Override
             public String getRelativePath() {
-                return routingContext.normalizedPath();
+                return HttpSecurityUtils.pathWithoutMatrixParams(routingContext.normalizedPath());
             }
 
             @Override

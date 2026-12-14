@@ -12,6 +12,7 @@ import java.util.function.Supplier;
 
 import javax.inject.Singleton;
 
+import io.quarkus.runtime.configuration.ConfigurationException;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.quarkus.vertx.http.runtime.HttpBuildTimeConfig;
 import io.quarkus.vertx.http.runtime.PolicyMappingConfig;
@@ -29,7 +30,8 @@ public class PathMatchingHttpSecurityPolicy implements HttpSecurityPolicy {
     private final PathMatcher<List<HttpMatcher>> pathMatcher = new PathMatcher<>();
 
     public String getAuthMechanismName(RoutingContext routingContext) {
-        PathMatcher.PathMatch<List<HttpMatcher>> toCheck = pathMatcher.match(routingContext.normalizedPath());
+        PathMatcher.PathMatch<List<HttpMatcher>> toCheck = pathMatcher
+                .match(HttpSecurityUtils.pathWithoutMatrixParams(routingContext.normalizedPath()));
         if (toCheck.getValue() == null || toCheck.getValue().isEmpty()) {
             return null;
         }
@@ -97,6 +99,12 @@ public class PathMatchingHttpSecurityPolicy implements HttpSecurityPolicy {
 
             if (entry.getValue().enabled.orElse(Boolean.TRUE)) {
                 for (String path : entry.getValue().paths.orElse(Collections.emptyList())) {
+                    if (path.indexOf(';') != -1) {
+                        throw new ConfigurationException(String.format(
+                                "HttpSecurityPolicy '%s' path contains a semicolon ';' character.\n"
+                                        + "Custom HttpSecurityPolicy bean must be used to check matrix parameters.\n",
+                                path));
+                    }
                     path = path.trim();
                     if (!path.startsWith("/")) {
                         path = config.rootPath + path;
@@ -128,7 +136,9 @@ public class PathMatchingHttpSecurityPolicy implements HttpSecurityPolicy {
     }
 
     public List<HttpSecurityPolicy> findPermissionCheckers(RoutingContext rc) {
-        PathMatcher.PathMatch<List<HttpMatcher>> toCheck = pathMatcher.match(rc.normalizedPath());
+        String normalizedPath = rc.normalizedPath();
+        PathMatcher.PathMatch<List<HttpMatcher>> toCheck = pathMatcher
+                .match(HttpSecurityUtils.pathWithoutMatrixParams(normalizedPath));
         if (toCheck.getValue() == null || toCheck.getValue().isEmpty()) {
             return Collections.emptyList();
         }

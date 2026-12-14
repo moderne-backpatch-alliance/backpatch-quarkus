@@ -22,6 +22,7 @@ import io.quarkus.oidc.AccessTokenCredential;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.quarkus.security.runtime.QuarkusSecurityIdentity;
 import io.quarkus.vertx.http.runtime.security.HttpSecurityPolicy;
+import io.quarkus.vertx.http.runtime.security.HttpSecurityUtils;
 import io.smallrye.mutiny.Uni;
 import io.vertx.ext.web.RoutingContext;
 
@@ -45,7 +46,7 @@ public class KeycloakPolicyEnforcerAuthorizer
 
         if (identity.isAnonymous()) {
             PathConfig pathConfig = resolver.getPolicyEnforcer(null).getPathMatcher().matches(
-                    routingContext.normalizedPath());
+                    HttpSecurityUtils.pathWithoutMatrixParams(routingContext.normalizedPath()));
             if (pathConfig != null && pathConfig.getEnforcementMode() == EnforcementMode.ENFORCING) {
                 return CheckResult.DENY;
             }
