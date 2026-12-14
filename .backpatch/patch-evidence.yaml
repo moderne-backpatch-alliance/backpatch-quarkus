@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 2.16.12.Final-backpatch-00001
+baseline: v2.16.12.Final+backpatch.baseline
+fixes:
+  - cve: CVE-2024-2700
+    upstream_fix_url: https://github.com/quarkusio/quarkus/commit/990c3ee5dd5c689f514e5e87c221bce6d5dff267
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2024-2700
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-quarkus/commit/be741fc
+    basis: adapted
+    artifacts:
+      - io.quarkus:quarkus-core-deployment
+    note: New in this release; ported onto 2.16.12.Final; fixed at 2.16.12.Final-backpatch-00001 (backpatch-quarkus@be741fc).
+tests:
+  commit: be741fc93fa43c4df9b36cf3820a8fd25537a83f
+  command: mvn -B -T1 -pl core/deployment,integration-tests/test-extension/extension/deployment,extensions/vertx-http/runtime,extensions/vertx-http/deployment,extensions/keycloak-authorization/runtime,extensions/csrf-reactive/runtime,extensions/undertow/runtime,extensions/undertow/deployment,extensions/resteasy-classic/resteasy/deployment,extensions/resteasy-reactive/quarkus-resteasy-reactive/deployment,integration-tests/elytron-undertow -am -Dno-format -Dtest=io/quarkus/deployment/**/*Test,io/quarkus/runner/**/*Test,io/quarkus/commandmode/**/*Test,io/quarkus/logging/**/*Test,io/quarkus/config/**/*Test,io/quarkus/extest/**/*Test,io/quarkus/forkjoin/**/*Test,io/quarkus/naming/**/*Test,io/quarkus/vertx/http/security/**/*Test,io/quarkus/vertx/http/security/**/*TestCase,io/quarkus/vertx/http/runtime/security/**/*Test,io/quarkus/vertx/http/runtime/security/**/*TestCase,io/quarkus/resteasy/test/security/**/*Test,io/quarkus/resteasy/test/security/**/*TestCase,io/quarkus/resteasy/reactive/server/test/security/**/*Test,io/quarkus/resteasy/reactive/server/test/security/**/*TestCase,io/quarkus/it/undertow/elytron/**/*Test,io/quarkus/it/undertow/elytron/**/*TestCase,io/quarkus/undertow/test/ServletWebXmlSecurityTestCase -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false -Dexec.skip=true -Dmaven.test.failure.ignore=true clean package
+  runtime: openjdk version 11.0.20 (Zulu 11.0.20), Maven
+  report: quarkus-core-deployment-2.16.12.Final-backpatch-00001-tests.zip
+  report_sha256: 464a5d1cae93b0c1fcf6923fcbaee5dd137533a86c45abd6216727ad0ee528d0
+  result: pass
+  note: 666 tests at the patch commit, 2 of them skipped by the suite, 0 failed, 0 errors.
