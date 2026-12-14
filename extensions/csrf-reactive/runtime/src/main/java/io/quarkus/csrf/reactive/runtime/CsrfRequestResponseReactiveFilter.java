@@ -219,7 +219,7 @@ public class CsrfRequestResponseReactiveFilter {
 
     private boolean isCsrfTokenRequired(RoutingContext routing, CsrfReactiveConfig config) {
         return config.createTokenPath
-                .map(value -> value.contains(HttpSecurityUtils.pathWithoutMatrixParams(routing.normalizedPath()))).orElse(true);
+                .map(value -> value.contains(HttpSecurityUtils.normalizePath(routing.normalizedPath()))).orElse(true);
     }
 
     private void createCookie(String csrfToken, RoutingContext routing, CsrfReactiveConfig config) {

@@ -31,7 +31,7 @@ public class PathMatchingHttpSecurityPolicy implements HttpSecurityPolicy {
 
     public String getAuthMechanismName(RoutingContext routingContext) {
         PathMatcher.PathMatch<List<HttpMatcher>> toCheck = pathMatcher
-                .match(HttpSecurityUtils.pathWithoutMatrixParams(routingContext.normalizedPath()));
+                .match(HttpSecurityUtils.normalizePath(routingContext.normalizedPath()));
         if (toCheck.getValue() == null || toCheck.getValue().isEmpty()) {
             return null;
         }
@@ -109,6 +109,7 @@ public class PathMatchingHttpSecurityPolicy implements HttpSecurityPolicy {
                     if (!path.startsWith("/")) {
                         path = config.rootPath + path;
                     }
+                    path = HttpSecurityUtils.normalizePath(path);
                     if (tempMap.containsKey(path)) {
                         HttpMatcher m = new HttpMatcher(entry.getValue().authMechanism.orElse(null),
                                 new HashSet<>(entry.getValue().methods.orElse(Collections.emptyList())),
@@ -138,7 +139,7 @@ public class PathMatchingHttpSecurityPolicy implements HttpSecurityPolicy {
     public List<HttpSecurityPolicy> findPermissionCheckers(RoutingContext rc) {
         String normalizedPath = rc.normalizedPath();
         PathMatcher.PathMatch<List<HttpMatcher>> toCheck = pathMatcher
-                .match(HttpSecurityUtils.pathWithoutMatrixParams(normalizedPath));
+                .match(HttpSecurityUtils.normalizePath(normalizedPath));
         if (toCheck.getValue() == null || toCheck.getValue().isEmpty()) {
             return Collections.emptyList();
         }

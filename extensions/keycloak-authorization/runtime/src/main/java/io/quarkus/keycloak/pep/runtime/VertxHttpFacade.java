@@ -76,7 +76,7 @@ public class VertxHttpFacade implements OIDCHttpFacade {
 
             @Override
             public String getRelativePath() {
-                return HttpSecurityUtils.pathWithoutMatrixParams(routingContext.normalizedPath());
+                return HttpSecurityUtils.normalizePath(routingContext.normalizedPath());
             }
 
             @Override

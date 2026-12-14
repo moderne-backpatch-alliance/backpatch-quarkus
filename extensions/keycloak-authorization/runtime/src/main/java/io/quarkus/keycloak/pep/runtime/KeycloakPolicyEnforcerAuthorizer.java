@@ -46,7 +46,7 @@ public class KeycloakPolicyEnforcerAuthorizer
 
         if (identity.isAnonymous()) {
             PathConfig pathConfig = resolver.getPolicyEnforcer(null).getPathMatcher().matches(
-                    HttpSecurityUtils.pathWithoutMatrixParams(routingContext.normalizedPath()));
+                    HttpSecurityUtils.normalizePath(routingContext.normalizedPath()));
             if (pathConfig != null && pathConfig.getEnforcementMode() == EnforcementMode.ENFORCING) {
                 return CheckResult.DENY;
             }
