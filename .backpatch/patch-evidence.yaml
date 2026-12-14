@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.16.12.Final-backpatch-00002
+release: 2.16.12.Final-backpatch-00003
 baseline: v2.16.12.Final+backpatch.baseline
 fixes:
   - cve: CVE-2024-2700
@@ -21,12 +21,23 @@ fixes:
       - io.quarkus:quarkus-keycloak-authorization
       - io.quarkus:quarkus-csrf-reactive
       - io.quarkus:quarkus-undertow
-    note: New in this release; ported onto 2.16.12.Final; fixed at 2.16.12.Final-backpatch-00002 (backpatch-quarkus@52354e4).
+    note: Carried from 2.16.12.Final-backpatch-00002; ported onto 2.16.12.Final; fixed at 2.16.12.Final-backpatch-00002 (backpatch-quarkus@52354e4).
+  - cve: CVE-2026-50559
+    upstream_fix_url: https://github.com/quarkusio/quarkus/commit/919b80017d85564143a845b38e9cca54aff5b3cc
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-50559
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-quarkus/commit/6a9d6f6
+    basis: adapted
+    artifacts:
+      - io.quarkus:quarkus-vertx-http
+      - io.quarkus:quarkus-keycloak-authorization
+      - io.quarkus:quarkus-csrf-reactive
+      - io.quarkus:quarkus-undertow
+    note: New in this release; ported onto 2.16.12.Final; fixed at 2.16.12.Final-backpatch-00003 (backpatch-quarkus@6a9d6f6).
 tests:
-  commit: 52354e4f5d8d15b693cbb60f3ff88ad4008752cf
+  commit: 6a9d6f6aa5e855e6dd96cc079c48e84067aff829
   command: mvn -B -T1 -pl core/deployment,integration-tests/test-extension/extension/deployment,extensions/vertx-http/runtime,extensions/vertx-http/deployment,extensions/keycloak-authorization/runtime,extensions/csrf-reactive/runtime,extensions/undertow/runtime,extensions/undertow/deployment,extensions/resteasy-classic/resteasy/deployment,extensions/resteasy-reactive/quarkus-resteasy-reactive/deployment,integration-tests/elytron-undertow -am -Dno-format -Dtest=io/quarkus/deployment/**/*Test,io/quarkus/runner/**/*Test,io/quarkus/commandmode/**/*Test,io/quarkus/logging/**/*Test,io/quarkus/config/**/*Test,io/quarkus/extest/**/*Test,io/quarkus/forkjoin/**/*Test,io/quarkus/naming/**/*Test,io/quarkus/vertx/http/security/**/*Test,io/quarkus/vertx/http/security/**/*TestCase,io/quarkus/vertx/http/runtime/security/**/*Test,io/quarkus/vertx/http/runtime/security/**/*TestCase,io/quarkus/resteasy/test/security/**/*Test,io/quarkus/resteasy/test/security/**/*TestCase,io/quarkus/resteasy/reactive/server/test/security/**/*Test,io/quarkus/resteasy/reactive/server/test/security/**/*TestCase,io/quarkus/it/undertow/elytron/**/*Test,io/quarkus/it/undertow/elytron/**/*TestCase,io/quarkus/undertow/test/ServletWebXmlSecurityTestCase -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false -Dexec.skip=true -Dmaven.test.failure.ignore=true clean package
   runtime: openjdk version 11.0.20 (Zulu 11.0.20), Maven
-  report: quarkus-vertx-http-2.16.12.Final-backpatch-00002-tests.zip
-  report_sha256: 4107849a4e4665beb65176894406a3888aee618e79927fa1c09cd8f99493dd2f
+  report: quarkus-vertx-http-2.16.12.Final-backpatch-00003-tests.zip
+  report_sha256: 1aefa7fb98f6df47dbb44c16af2cdb631c00ce22a9aefaae039aa8f060ea9d59
   result: pass
-  note: 912 tests at the patch commit, 2 of them skipped by the suite, 0 failed, 0 errors.
+  note: 969 tests at the patch commit, 2 of them skipped by the suite, 0 failed, 0 errors.
